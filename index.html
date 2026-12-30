@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>AntiGem Web IDE</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button id="btnFilesDrawer" class="icon-btn" title="Files" aria-label="Files">☰</button>
+      <div class="agent-pill-wrap">
+        <button id="btnAgentPicker" class="agent-pill">
+          <span id="agentDot" class="dot online"></span>
+          <span id="agentName">Antigravity</span>
+          <span class="caret">▾</span>
+        </button>
+        <div id="agentMenu" class="dropdown hidden">
+          <button class="agent-opt" data-agent="agy">
+            <span class="dot online"></span>
+            <div><strong>Antigravity</strong><small>Gemini 2.5 Flash · Free</small></div>
+          </button>
+          <button class="agent-opt" data-agent="claude">
+            <span class="dot online"></span>
+            <div><strong>Claude Code</strong><small>Coding Specialist</small></div>
+          </button>
+          <button class="agent-opt" data-agent="opencode">
+            <span class="dot online"></span>
+            <div><strong>OpenCode</strong><small>Qwen / Open Models</small></div>
+          </button>
+          <button class="agent-opt" data-agent="codex">
+            <span class="dot online"></span>
+            <div><strong>Codex</strong><small>OpenAI / Fast</small></div>
+          </button>
+          <button class="agent-opt" data-agent="dsh">
+            <span class="dot online"></span>
+            <div><strong>DeepSeek Harness</strong><small>DeepSeek / Reasoning</small></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnNewChat" class="icon-btn" title="New Chat" aria-label="New Chat">＋</button>
+        <button id="btnSettings" class="icon-btn" title="Settings & API Keys" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs (Chat | Editor | Preview) -->
+    <nav class="mode-tabs">
+      <button class="tab-btn active" data-tab="chat">💬 Chat</button>
+      <button class="tab-btn" data-tab="editor">📝 Editor</button>
+      <button class="tab-btn" data-tab="preview">▶ Preview</button>
+    </nav>
+
+    <!-- Main Views -->
+    <main class="main-area">
+      <!-- CHAT VIEW -->
+      <section id="viewChat" class="view active">
+        <div id="chatMessages" class="chat-messages">
+          <div class="empty-hero" id="emptyHero">
+            <div class="gem-logo">✦</div>
+            <h2>What are we building?</h2>
+            <p id="heroSub">Free Cloud &amp; Gemini 2.5 Flash ready. Ask to build games, apps, or websites.</p>
+            <div class="quick-prompts">
+              <button class="chip" data-prompt="Create a complete, playable neon car racing game in index.html with touch controls and score.">🏎️ Car Racing Game</button>
+              <button class="chip" data-prompt="Build a modern personal portfolio website in index.html with dark mode and animations.">🌐 Portfolio Site</button>
+              <button class="chip" data-prompt="Create a scientific calculator web app in index.html with clean mobile UI.">🧮 Calculator App</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div id="statusBar" class="status-bar">
+            <span id="providerBadge" class="badge">Zero-Key Free Cloud (or add Gemini Key in ⚙)</span>
+          </div>
+          <div class="composer">
+            <textarea id="promptInput" rows="1" placeholder="Ask AntiGem to build anything..."></textarea>
+            <button id="btnSend" class="send-btn" title="Send">➤</button>
+            <button id="btnStop" class="stop-btn hidden" title="Stop">■</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDITOR VIEW -->
+      <section id="viewEditor" class="view">
+        <div class="editor-toolbar">
+          <select id="editorFileSelect" class="file-select"></select>
+          <button id="btnNewFile" class="small-btn">+ File</button>
+          <button id="btnSaveFile" class="small-btn primary">Save</button>
+          <button id="btnDeleteFile" class="small-btn danger">Del</button>
+        </div>
+        <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="Select or create a file..."></textarea>
+      </section>
+
+      <!-- PREVIEW VIEW -->
+      <section id="viewPreview" class="view">
+        <div class="preview-toolbar">
+          <select id="previewEntrySelect" class="file-select"></select>
+          <button id="btnRefreshPreview" class="small-btn primary">↻ Run</button>
+          <button id="btnOpenNewTab" class="small-btn">↗ Full</button>
+        </div>
+        <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-modals allow-forms allow-same-origin"></iframe>
+      </section>
+    </main>
+
+    <!-- Files Drawer -->
+    <aside id="filesDrawer" class="drawer hidden">
+      <div class="drawer-head">
+        <h3>Workspace Files</h3>
+        <button id="btnCloseDrawer" class="icon-btn">✕</button>
+      </div>
+      <div id="drawerFileList" class="drawer-list"></div>
+      <div class="drawer-foot">
+        <button id="btnResetWorkspace" class="small-btn danger" style="width:100%">Reset Workspace</button>
+      </div>
+    </aside>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>AI Provider Settings</h3>
+          <button id="btnCloseSettings" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <label>Active Provider</label>
+          <select id="providerSelect">
+            <option value="gemini">Google AI Studio (Gemini 2.5 Flash — Recommended)</option>
+            <option value="groq">Groq (Llama 3.3 70B — Fast Free Key)</option>
+            <option value="openrouter">OpenRouter (Free / Custom Key)</option>
+            <option value="pollinations">Pollinations Free Cloud (No Key, 45s limit)</option>
+          </select>
+
+          <label>Google AI Studio API Key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(Get Free Key ↗)</a></label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." />
+
+          <label>Groq API Key <a href="https://console.groq.com/keys" target="_blank" rel="noopener">(Get Free Key ↗)</a></label>
+          <input id="groqKeyInput" type="password" placeholder="gsk_..." />
+
+          <label>OpenRouter API Key <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">(Optional ↗)</a></label>
+          <input id="openrouterKeyInput" type="password" placeholder="sk-or-..." />
+
+          <p class="hint">Keys are stored ONLY in your browser's localStorage and sent directly to the chosen AI provider.</p>
+        </div>
+        <div class="modal-foot">
+          <button id="btnSaveSettings" class="small-btn primary" style="width:100%;padding:12px;">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
